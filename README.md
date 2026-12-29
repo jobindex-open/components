@@ -50,8 +50,10 @@ Avaliable commands using `pnpm [command]`:
 
 ### Creating new components
 
-To create a new component just create a subfolder in `packages/` (or `/app` if creating a standalone app),
-and initialize it like you would any other project.
+Create a subfolder in `packages/` for a library or `apps/` for a standalone app.
+The `packages` list in [pnpm-workspace.yaml](pnpm-workspace.yaml) includes
+`packages/*` and `apps/*`. If you put a project elsewhere, add a matching
+pattern to that list.
 
 For example to create a new vite project:
 
@@ -63,7 +65,7 @@ pnpm create vite my-vite-project --template vue-ts
 cd my-vite-project
 ```
 
-The project will automatically be picked up by pnpm and turbo.
+Run `pnpm install` from the repository root to update the workspace lockfile.
 
 Make sure to add an entry in [Contents](#contents) in this README, linking to your new app or package.
 
@@ -127,26 +129,28 @@ Project templates for getting set up with a fully featured project is on the roa
 
 ### Local dependencies
 
-When adding local dependencies the version number is set to `*`.
-For example to install the local `@jobindex/common` package add the following to the projects `package.json`:
+Use `workspace:*` to require a local package. A plain `*` can cause pnpm to
+look for the package in the registry.
+
+For example, run this from the repository root to add `@jobindex/common` as a
+development dependency of `@jobindex/my-vite-project`.
+
+```sh
+pnpm --filter @jobindex/my-vite-project add -D '@jobindex/common@workspace:*'
+```
+
+This links the local package and adds the following entry to the consuming
+project's `package.json`.
 
 ```json
 {
-    ...
     "devDependencies": {
-        "@jobindex/common": "*",
+        "@jobindex/common": "workspace:*"
     }
 }
 ```
 
-The local package is now available in the project just like a normal dependency.
-
-This pattern enables changes to the common code to instantly be available in the projects
-that depend on them, which makes development of common libraries easy.
-
-One pitfall to be wary of is that since the local packages aren't published anywhere,
-they aren't versioned (beyond being part of the git repo) so there is currently
-no easy way of a project to depend on an old version of a local package.
+Omit `-D` to add the package to `dependencies` instead.
 
 ## Testing
 
